@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap — ჩემი პროფილი</title>
+    <link rel="stylesheet" href="my_profile.css">
+</head>
+<body>
+
+    <div class="box">
+        <!-- ჩემი პროფილი -->
+        <section id="profile-view">
+            <div class="top-bar">
+                <div>
+                    <h1 id="p-name">ჩემი პროფილი</h1>
+                    <p id="p-bio" class="bio-text"></p>
+                </div>
+                <button type="button" class="btn-primary" onclick="openEdit()">რედაქტირება</button>
+            </div>
+
+            <div class="info-block">
+                <h3>რისი სწავლება შემიძლია</h3>
+                <p class="meta">დონე: <strong id="p-teach-level"></strong></p>
+                <div id="p-teach-tags" class="tags"></div>
+            </div>
+
+            <div class="info-block">
+                <h3>რისი სწავლა მინდა</h3>
+                <p class="meta">დონე: <strong id="p-learn-level"></strong></p>
+                <div id="p-learn-tags" class="tags"></div>
+            </div>
+        </section>
+
+        <!-- პროფილის რედაქტირება -->
+        <section id="profile-edit" style="display: none;">
+            <div class="top-bar">
+                <h1>პროფილის რედაქტირება</h1>
+                <button type="button" class="btn-secondary" onclick="openView()">← ჩემი პროფილი</button>
+            </div>
+
+            <form id="edit-form">
+                <label for="e-name">სახელი და გვარი</label>
+                <input type="text" id="e-name" required>
+
+                <label for="e-bio">მოკლე აღწერა</label>
+                <textarea id="e-bio" rows="3" required></textarea>
+
+                <label for="e-teach-cat">რისი სწავლება შეგიძლია</label>
+                <div class="filter-bar">
+                    <select id="e-teach-cat" onchange="refreshOptions('teach')">
+                        <option value="">აირჩიე კატეგორია...</option>
+                        <option value="ენები">ენები</option>
+                        <option value="პროგრამირება და ტექნოლოგიები">პროგრამირება და ტექნოლოგიები</option>
+                        <option value="დიზაინი და ხელოვნება">დიზაინი და ხელოვნება</option>
+                        <option value="ბიზნესი">ბიზნესი</option>
+                        <option value="მუსიკა">მუსიკა</option>
+                        <option value="სპორტი და ფიტნესი">სპორტი და ფიტნესი</option>
+                        <option value="რეპეტიტორობა">რეპეტიტორობა</option>
+                    </select>
+                    <input type="text" id="e-teach-skill" list="e-teach-list" placeholder="ჩაწერე ან აირჩიე უნარი...">
+                    <datalist id="e-teach-list"></datalist>
+                    <button type="button" class="btn-add" onclick="addSkill('teach')">+ დამატება</button>
+                </div>
+                <div id="e-teach-tags" class="tags"></div>
+
+                <label for="e-teach-level">რა დონეს ასწავლი</label>
+                <select id="e-teach-level">
+                    <option value="დამწყები">დამწყები</option>
+                    <option value="საშუალო">საშუალო</option>
+                    <option value="მოწინავე">მოწინავე</option>
+                </select>
+
+                <label for="e-learn-cat">რისი სწავლა გინდა</label>
+                <div class="filter-bar">
+                    <select id="e-learn-cat" onchange="refreshOptions('learn')">
+                        <option value="">აირჩიე კატეგორია...</option>
+                        <option value="ენები">ენები</option>
+                        <option value="პროგრამირება და ტექნოლოგიები">პროგრამირება და ტექნოლოგიები</option>
+                        <option value="დიზაინი და ხელოვნება">დიზაინი და ხელოვნება</option>
+                        <option value="ბიზნესი">ბიზნესი</option>
+                        <option value="მუსიკა">მუსიკა</option>
+                        <option value="სპორტი და ფიტნესი">სპორტი და ფიტნესი</option>
+                        <option value="რეპეტიტორობა">რეპეტიტორობა</option>
+                    </select>
+                    <input type="text" id="e-learn-skill" list="e-learn-list" placeholder="ჩაწერე ან აირჩიე უნარი...">
+                    <datalist id="e-learn-list"></datalist>
+                    <button type="button" class="btn-add" onclick="addSkill('learn')">+ დამატება</button>
+                </div>
+                <div id="e-learn-tags" class="tags"></div>
+
+                <label for="e-learn-level">რა დონის სწავლა გინდა</label>
+                <select id="e-learn-level">
+                    <option value="დამწყები">დამწყები</option>
+                    <option value="საშუალო">საშუალო</option>
+                    <option value="მოწინავე">მოწინავე</option>
+                </select>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">შენახვა</button>
+                    <button type="button" class="btn-secondary" onclick="openView()">გაუქმება</button>
+                </div>
+            </form>
+        </section>
+
+        <div id="status-msg" class="status-msg"></div>
+    </div>
+
+    <script src="my_profile.js"></script>
+</body>
+</html>
