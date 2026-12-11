@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap — პროფილის შექმნა</title>
+    <link rel="stylesheet" href="create_profile.css">
+</head>
+<body>
+
+    <div class="box">
+        <h1>პროფილის შექმნა</h1>
+        <p class="hint">შეავსე ინფორმაცია და დააჭირე „შექმნა“-ს, რათა გადახვიდე მთავარ გვერდზე.</p>
+
+        <form id="create-profile-form">
+            <label for="full-name">სახელი და გვარი</label>
+            <input type="text" id="full-name" placeholder="მაგ: მარიამ კირვალიძე" required>
+
+            <label for="bio">მოკლე აღწერა</label>
+            <textarea id="bio" rows="3" placeholder="მოკლედ დაწერე შენს შესახებ..." required></textarea>
+
+            <!-- რას ვასწავლი: 1. კატეგორიის ფილტრი -> 2. კონკრეტული უნარის ფილტრი -->
+            <label>რისი სწავლება შეგიძლია</label>
+            <div class="two-filters">
+                <select id="teach-cat" aria-label="კატეგორია" onchange="updateSkillFilter('teach')">
+                    <option value="">აირჩიე კატეგორია...</option>
+                    <option value="ენები">ენები</option>
+                    <option value="პროგრამირება და ტექნოლოგიები">პროგრამირება და ტექნოლოგიები</option>
+                    <option value="დიზაინი და ხელოვნება">დიზაინი და ხელოვნება</option>
+                    <option value="ბიზნესი">ბიზნესი</option>
+                    <option value="მუსიკა">მუსიკა</option>
+                    <option value="სპორტი და ფიტნესი">სპორტი და ფიტნესი</option>
+                    <option value="რეპეტიტორობა">რეპეტიტორობა</option>
+                </select>
+
+                <select id="teach-skill" aria-label="კონკრეტული უნარი" disabled>
+                    <option value="">ჯერ აირჩიე კატეგორია</option>
+                </select>
+
+                <button type="button" class="btn-add" onclick="addSkill('teach')">+ დამატება</button>
+            </div>
+            <div id="teach-tags" class="tags"></div>
+
+            <label for="teach-level">რა დონეს ასწავლი</label>
+            <select id="teach-level">
+                <option value="დამწყები">დამწყები</option>
+                <option value="საშუალო">საშუალო</option>
+                <option value="მოწინავე">მოწინავე</option>
+            </select>
+
+            <!-- რისი სწავლა მინდა: 1. კატეგორიის ფილტრი -> 2. კონკრეტული უნარის ფილტრი -->
+            <label>რისი სწავლა გინდა</label>
+            <div class="two-filters">
+                <select id="learn-cat" aria-label="კატეგორია" onchange="updateSkillFilter('learn')">
+                    <option value="">აირჩიე კატეგორია...</option>
+                    <option value="ენები">ენები</option>
+                    <option value="პროგრამირება და ტექნოლოგიები">პროგრამირება და ტექნოლოგიები</option>
+                    <option value="დიზაინი და ხელოვნება">დიზაინი და ხელოვნება</option>
+                    <option value="ბიზნესი">ბიზნესი</option>
+                    <option value="მუსიკა">მუსიკა</option>
+                    <option value="სპორტი და ფიტნესი">სპორტი და ფიტნესი</option>
+                    <option value="რეპეტიტორობა">რეპეტიტორობა</option>
+                </select>
+
+                <select id="learn-skill" aria-label="კონკრეტული უნარი" disabled>
+                    <option value="">ჯერ აირჩიე კატეგორია</option>
+                </select>
+
+                <button type="button" class="btn-add" onclick="addSkill('learn')">+ დამატება</button>
+            </div>
+            <div id="learn-tags" class="tags"></div>
+
+            <label for="learn-level">რა დონის სწავლა გინდა</label>
+            <select id="learn-level">
+                <option value="დამწყები">დამწყები</option>
+                <option value="საშუალო">საშუალო</option>
+                <option value="მოწინავე">მოწინავე</option>
+            </select>
+
+            <button type="submit" class="submit-btn">შექმნა</button>
+        </form>
+
+        <div id="status-box" class="status-msg"></div>
+    </div>
+
+    <script src="create_profile.js"></script>
+</body>
+</html>
