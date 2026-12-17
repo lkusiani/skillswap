@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ "პროფილის შექმნა" if mode == "create" else "პროფილის რედაქტირება" }} - SkillSwap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('search') }}">ძიება</a>
+            <a href="{{ url_for('my_profile') }}">ჩემი პროფილი</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <h1>{{ "შექმენით თქვენი პროფილი" if mode == "create" else "ჩემი პროფილის რედაქტირება" }}</h1>
+        <p class="subtitle">
+            {{ "შეავსეთ პროფილი, რომ დაიწყოთ უნარების გაცვლა სხვა სტუდენტებთან."
+               if mode == "create"
+               else "ცვლილებები ავტომატურად განახლდება როგორც თქვენს პროფილში, ისე ძიების შედეგებში." }}
+        </p>
+
+        <form method="POST" enctype="multipart/form-data" class="card">
+            <label for="photo">{{ "პროფილის ფოტოს ატვირთვა" if mode == "create" else "ფოტოს შეცვლა" }}</label>
+            <input id="photo" type="file" name="photo" accept="image/*">
+
+            <label for="name">სახელი და გვარი</label>
+            <input id="name" name="name" value="{{ profile.get('name', '') }}" placeholder="მაგ., მარიამ კირვალიძე" required>
+
+            <label for="bio">მოკლე აღწერა ჩემს შესახებ</label>
+            <textarea id="bio" name="bio" rows="4" placeholder="მოუყევით სხვებს თქვენი ინტერესებისა და მიზნების შესახებ...">{{ profile.get('bio', '') }}</textarea>
+
+            <!-- სასაუბრო ენები (მრავალჯერადი არჩევა) -->
+            <div class="field-block">
+                <label>ენები, რომლებზეც ვსაუბრობ (აირჩიეთ რამდენიმე)</label>
+                <div class="checkbox-grid">
+                    {% set selected_langs = profile.get('languages', []) %}
+                    {% for lang in spoken_languages %}
+                        <label class="checkbox-pill">
+                            <input type="checkbox" name="languages" value="{{ lang }}" {% if lang in selected_langs %}checked{% endif %}>
+                            <span>{{ lang }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- უნარები, რომელთა სწავლებაც შემიძლია -->
+            <div class="field-block">
+                <label>უნარები, რომელთა სწავლებაც შემიძლია</label>
+                <p class="helper-text">აირჩიეთ კატეგორია, შემდეგ კონკრეტული უნარი და მიუთითეთ თქვენი დონე.</p>
+                <div id="teach-list" class="skill-rows"></div>
+                <button type="button" class="btn btn-outline" onclick="addSkillRow('teach')">+ უნარის დამატება</button>
+            </div>
+
+            <!-- უნარები, რომელთა სწავლაც მსურს -->
+            <div class="field-block">
+                <label>უნარები, რომელთა სწავლაც მსურს</label>
+                <p class="helper-text">აირჩიეთ კატეგორია, შემდეგ კონკრეტული უნარი და სასურველი დონე.</p>
+                <div id="learn-list" class="skill-rows"></div>
+                <button type="button" class="btn btn-outline" onclick="addSkillRow('learn')">+ უნარის დამატება</button>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn">
+                    {{ "პროფილის შენახვა და გაგრძელება" if mode == "create" else "ცვლილებების შენახვა" }}
+                </button>
+                {% if mode == "edit" %}
+                    <a href="{{ url_for('my_profile') }}" class="btn btn-secondary">გაუქმება</a>
+                {% endif %}
+            </div>
+        </form>
+    </main>
+
+    <script>
+        const CATEGORIES = {{ categories | tojson }};
+        const LEVELS = {{ levels | tojson }};
+        const EXISTING_TEACH = {{ profile.get('teach', []) | tojson }};
+        const EXISTING_LEARN = {{ profile.get('learn', []) | tojson }};
+
+        function populateSkills(skillSelect, category, selectedSkill = "") {
+            skillSelect.innerHTML = "";
+            const defaultOpt = document.createElement("option");
+            defaultOpt.value = "";
+            defaultOpt.textContent = "აირჩიეთ უნარი...";
+            skillSelect.appendChild(defaultOpt);
+
+            const items = CATEGORIES[category] || [];
+            items.forEach(item => {
+                const opt = document.createElement("option");
+                opt.value = item;
+                opt.textContent = item;
+                if (item === selectedSkill) opt.selected = true;
+                skillSelect.appendChild(opt);
+            });
+        }
+
+        function addSkillRow(prefix, data = null) {
+            const container = document.getElementById(prefix + "-list");
+            const row = document.createElement("div");
+            row.className = "skill-row";
+
+            // კატეგორია
+            const catSelect = document.createElement("select");
+            catSelect.name = prefix + "_category";
+            const catDefault = document.createElement("option");
+            catDefault.value = "";
+            catDefault.textContent = "კატეგორია...";
+            catSelect.appendChild(catDefault);
+            Object.keys(CATEGORIES).forEach(cat => {
+                const opt = document.createElement("option");
+                opt.value = cat;
+                opt.textContent = cat;
+                if (data && data.category === cat) opt.selected = true;
+                catSelect.appendChild(opt);
+            });
+
+            // კონკრეტული უნარი
+            const skillSelect = document.createElement("select");
+            skillSelect.name = prefix + "_skill";
+            populateSkills(skillSelect, data ? data.category : "", data ? data.skill : "");
+
+            catSelect.addEventListener("change", () => {
+                populateSkills(skillSelect, catSelect.value);
+            });
+
+            // დონე
+            const levelSelect = document.createElement("select");
+            levelSelect.name = prefix + "_level";
+            LEVELS.forEach(lvl => {
+                const opt = document.createElement("option");
+                opt.value = lvl;
+                opt.textContent = lvl;
+                if (data && data.level === lvl) opt.selected = true;
+                levelSelect.appendChild(opt);
+            });
+
+            // წაშლის ღილაკი
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn-remove";
+            removeBtn.textContent = "×";
+            removeBtn.title = "წაშლა";
+            removeBtn.addEventListener("click", () => row.remove());
+
+            row.appendChild(catSelect);
+            row.appendChild(skillSelect);
+            row.appendChild(levelSelect);
+            row.appendChild(removeBtn);
+            container.appendChild(row);
+        }
+
+        // საწყისი მონაცემების ჩატვირთვა
+        if (EXISTING_TEACH.length > 0) {
+            EXISTING_TEACH.forEach(item => addSkillRow("teach", item));
+        } else {
+            addSkillRow("teach");
+        }
+
+        if (EXISTING_LEARN.length > 0) {
+            EXISTING_LEARN.forEach(item => addSkillRow("learn", item));
+        } else {
+            addSkillRow("learn");
+        }
+    </script>
+</body>
+</html>
