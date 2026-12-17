@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>რეგისტრაცია - SkillSwap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('sign_in') }}">შესვლა</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="card">
+            <h1>ანგარიშის შექმნა</h1>
+            <p class="subtitle">რეგისტრაციის შემდეგ პირდაპირ გადახვალთ პროფილის შექმნის გვერდზე.</p>
+
+            {% if error %}
+                <p class="error-msg">{{ error }}</p>
+            {% endif %}
+
+            <form method="POST">
+                <label for="email">ელფოსტა</label>
+                <input id="email" type="email" name="email" placeholder="example@university.edu" required>
+
+                <label for="password">პაროლი</label>
+                <input id="password" type="password" name="password" placeholder="შეიყვანეთ პაროლი" required>
+
+                <label for="confirm_password">გაიმეორეთ პაროლი</label>
+                <input id="confirm_password" type="password" name="confirm_password" placeholder="გაიმეორეთ პაროლი" required>
+
+                <div class="actions">
+                    <button type="submit" class="btn">რეგისტრაცია და პროფილის შექმნა</button>
+                    <a href="{{ url_for('sign_in') }}" class="btn btn-secondary">უკვე მაქვს ანგარიში</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

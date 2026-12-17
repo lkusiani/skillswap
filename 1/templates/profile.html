@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ profile.get("name", "პროფილი") }} - SkillSwap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('search') }}">ძიება</a>
+            <a href="{{ url_for('my_profile') }}">ჩემი პროფილი</a>
+            {% if is_owner %}
+                <a href="{{ url_for('logout') }}">გასვლა</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if not is_owner %}
+            <a href="{{ url_for('search') }}" class="back-link">&larr; ძიების შედეგებზე დაბრუნება</a>
+        {% endif %}
+
+        <div class="card profile-card">
+            <div class="profile-header">
+                {% if profile.get("photo") %}
+                    <img src="{{ url_for('static', filename=profile.get('photo')) }}" alt="{{ profile.get('name') }}" class="avatar">
+                {% else %}
+                    <div class="avatar avatar-placeholder">{{ profile.get("name", "?")[:1] | upper }}</div>
+                {% endif %}
+
+                <div>
+                    <h1>{{ profile.get("name", "არ არის მითითებული") }}</h1>
+                    <p class="meta">
+                        <strong>სასაუბრო ენები:</strong>
+                        {{ profile.get("languages", []) | join(", ") or "არ არის მითითებული" }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>ჩემს შესახებ</h3>
+                <p>{{ profile.get("bio") or "აღწერა არ არის დამატებული." }}</p>
+            </div>
+
+            <div class="section">
+                <h3>უნარები, რომელთა სწავლებაც შემიძლია</h3>
+                <div class="tags">
+                    {% for item in profile.get("teach", []) %}
+                        <span class="tag tag-teach">
+                            {{ item.skill }} <small>({{ item.category }} &bull; {{ item.level }})</small>
+                        </span>
+                    {% else %}
+                        <span class="muted">არ არის დამატებული.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>უნარები, რომელთა სწავლაც მსურს</h3>
+                <div class="tags">
+                    {% for item in profile.get("learn", []) %}
+                        <span class="tag tag-learn">
+                            {{ item.skill }} <small>({{ item.category }} &bull; {{ item.level }})</small>
+                        </span>
+                    {% else %}
+                        <span class="muted">არ არის დამატებული.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="actions">
+                {% if is_owner %}
+                    <a href="{{ url_for('edit_profile') }}" class="btn">ჩემი პროფილის რედაქტირება</a>
+                {% else %}
+                    <button type="button" class="btn" onclick="alert('დაკავშირების ფუნქცია მალე დაემატება!')">დაკავშირება</button>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>
