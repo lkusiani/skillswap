@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ka"> <!-- საიტის ენაა ქართული -->
+<head>
+    <meta charset="UTF-8"> <!-- საჭიროა ქართული ასოების სწორად საჩვენებლად -->
+    <!-- ბრაუზერის ტაბზე დაეწერება მომხმარებლის სახელი (თუ არაა - "პროფილი") -->
+    <title>{{ profile.get("name", "პროფილი") }} - SkillSwap</title>
+    <!-- აკავშირებს CSS დიზაინის ფაილს -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ზედა ლურჯი მენიუ (Header) - საერთო ნაწილია -->
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('search') }}">ძიება</a>
+            <a href="{{ url_for('my_profile') }}">ჩემი პროფილი</a>
+            <!-- "გასვლა" ღილაკი ჩანს მხოლოდ მაშინ, როცა საკუთარ პროფილს უყურებ -->
+            {% if is_owner %}
+                <a href="{{ url_for('logout') }}">გასვლა</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- თუ სხვის პროფილს უყურებ (not is_owner), გამოჩნდება ძიებაზე დაბრუნების ლინკი -->
+        {% if not is_owner %}
+            <a href="{{ url_for('search') }}" class="back-link">&larr; ძიების შედეგებზე დაბრუნება</a>
+        {% endif %}
+
+        <!-- პროფილის მთავარი თეთრი ბარათი -->
+        <div class="card profile-card">
+            <div class="profile-header">
+                <!-- თუ მომხმარებელს ფოტო აქვს ატვირთული, გამოაჩენს მას -->
+                {% if profile.get("photo") %}
+                    <img src="{{ url_for('static', filename=profile.get('photo')) }}" alt="{{ profile.get('name') }}" class="avatar">
+                <!-- თუ ფოტო არ აქვს, აჩვენებს ლურჯ წრეს სახელის პირველი დიდი ასოთი ([:1] | upper) -->
+                {% else %}
+                    <div class="avatar avatar-placeholder">{{ profile.get("name", "?")[:1] | upper }}</div>
+                {% endif %}
+
+                <div>
+                    <!-- მომხმარებლის სახელი და გვარი -->
+                    <h1>{{ profile.get("name", "არ არის მითითებული") }}</h1>
+                    <p class="meta">
+                        <strong>სასაუბრო ენები:</strong>
+                        <!-- ენების სიას აერთებს მძიმით (მაგ: "ქართული, ინგლისური") -->
+                        {{ profile.get("languages", []) | join(", ") or "არ არის მითითებული" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- ბიოს (მოკლე აღწერის) სექცია -->
+            <div class="section">
+                <h3>ჩემს შესახებ</h3>
+                <p>{{ profile.get("bio") or "აღწერა არ არის დამატებული." }}</p>
+            </div>
+
+            <!-- უნარები, რომელთა სწავლებაც შეუძლია (ცისფერი ბეიჯები) -->
+            <div class="section">
+                <h3>უნარები, რომელთა სწავლებაც შემიძლია</h3>
+                <div class="tags">
+                    {% for item in profile.get("teach", []) %}
+                        <span class="tag tag-teach">
+                            {{ item.skill }} <small>({{ item.category }} &bull; {{ item.level }})</small>
+                        </span>
+                    <!-- თუ teach სია ცარიელია, დაწერს ამას -->
+                    {% else %}
+                        <span class="muted">არ არის დამატებული.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- უნარები, რომელთა სწავლაც სურს (მწვანე ბეიჯები) -->
+            <div class="section">
+                <h3>უნარები, რომელთა სწავლაც მსურს</h3>
+                <div class="tags">
+                    {% for item in profile.get("learn", []) %}
+                        <span class="tag tag-learn">
+                            {{ item.skill }} <small>({{ item.category }} &bull; {{ item.level }})</small>
+                        </span>
+                    {% else %}
+                        <span class="muted">არ არის დამატებული.</span>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- ქვედა ღილაკები -->
+            <div class="actions">
+                <!-- თუ შენი პროფილია -> "რედაქტირება" ღილაკი -->
+                {% if is_owner %}
+                    <a href="{{ url_for('edit_profile') }}" class="btn">ჩემი პროფილის რედაქტირება</a>
+                <!-- თუ სხვისი პროფილია -> "დაკავშირება" ღილაკი (ჯერ დროებითი alert-ით) -->
+                {% else %}
+                    <button type="button" class="btn" onclick="alert('დაკავშირების ფუნქცია მალე დაემატება!')">დაკავშირება</button>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>

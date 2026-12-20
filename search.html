@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>ძიება - SkillSwap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('search') }}">ძიება</a>
+            <a href="{{ url_for('my_profile') }}">ჩემი პროფილი</a>
+        </nav>
+    </header>
+    <main class="container">
+        <h1>პარტნიორის ძიება</h1>
+        <form method="GET" action="{{ url_for('search') }}" class="card">
+            <label for="mode">ძიების რეჟიმი</label>
+            <select id="mode" name="mode">
+                <option value="learn" {% if mode == 'learn' %}selected{% endif %}>მინდა სწავლა (ვპოულობ მასწავლებელს)</option>
+                <option value="teach" {% if mode == 'teach' %}selected{% endif %}>მინდა სწავლება (ვპოულობ მოსწავლეს)</option>
+            </select>
+
+            <label for="q">უნარი ან კატეგორია</label>
+            <input id="q" name="q" value="{{ query }}" placeholder="მაგ., გერმანული, Python, ენები...">
+
+            <label for="level">დონე (არასავალდებულო)</label>
+            <select id="level" name="level">
+                <option value="">ნებისმიერი დონე</option>
+                {% for lvl in levels %}
+                    <option value="{{ lvl }}" {% if level == lvl %}selected{% endif %}>{{ lvl }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="language">სასაუბრო ენა (არასავალდებულო)</label>
+            <select id="language" name="language">
+                <option value="">ნებისმიერი ენა</option>
+                {% for lang in spoken_languages %}
+                    <option value="{{ lang }}" {% if language == lang %}selected{% endif %}>{{ lang }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="actions">
+                <button type="submit" class="btn">ძიება</button>
+            </div>
+        </form>
+
+        {% for p in results %}
+            <div class="card">
+                <h2>{{ p.name }}</h2>
+                <p class="meta">ენები: {{ p.languages | join(", ") or "არ არის მითითებული" }}</p>
+                <p><strong>ასწავლის:</strong>
+                    {% for item in p.teach %}
+                        {{ item.skill }} ({{ item.level }}){% if not loop.last %}, {% endif %}
+                    {% else %}
+                        —
+                    {% endfor %}
+                </p>
+                <p><strong>სურს სწავლა:</strong>
+                    {% for item in p.learn %}
+                        {{ item.skill }} ({{ item.level }}){% if not loop.last %}, {% endif %}
+                    {% else %}
+                        —
+                    {% endfor %}
+                </p>
+                <a href="{{ url_for('view_profile', user_id=p.id) }}" class="btn btn-secondary">პროფილის ნახვა</a>
+            </div>
+        {% else %}
+            <p class="muted">შესაბამისი პროფილები ვერ მოიძებნა.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>
