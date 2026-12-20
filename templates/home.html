@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>SkillSwap - მთავარი</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('search') }}">ძიება</a>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('my_profile') }}">ჩემი პროფილი</a>
+                <a href="{{ url_for('logout') }}">გასვლა</a>
+            {% else %}
+                <a href="{{ url_for('sign_in') }}">შესვლა</a>
+                <a href="{{ url_for('sign_up') }}">რეგისტრაცია</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="container">
+        <div class="card">
+            <h1>კეთილი იყოს თქვენი მობრძანება SkillSwap-ზე!</h1>
+            <p class="subtitle">გაცვალეთ უნარები სხვა სტუდენტებთან — ასწავლეთ ის, რაც იცით, და ისწავლეთ ის, რაც გაინტერესებთ.</p>
+            <div class="actions">
+                <a href="{{ url_for('sign_up') }}" class="btn">დაწყება (რეგისტრაცია)</a>
+                <a href="{{ url_for('search') }}" class="btn btn-secondary">პარტნიორის ძიება</a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <title>რეგისტრაცია - SkillSwap</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a>
+        <nav>
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('sign_in') }}">შესვლა</a>
+        </nav>
+    </header>
+    <main class="container">
+        <div class="card">
+            <h1>რეგისტრაცია</h1>
+            {% if error %}
+                <div class="error-box">{{ error }}</div>
+            {% endif %}
+            <form method="POST">
+                <label for="email">ელფოსტა</label>
+                <input id="email" type="email" name="email" placeholder="example@university.edu" required>
+
+                <label for="password">პაროლი</label>
+                <input id="password" type="password" name="password" placeholder="შეიყვანეთ პაროლი" required>
+
+                <div class="actions">
+                    <button type="submit" class="btn">რეგისტრაცია</button>
+                    <a href="{{ url_for('sign_in') }}" class="btn btn-secondary">უკვე მაქვს ანგარიში</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

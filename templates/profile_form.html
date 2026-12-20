@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ka"> <!-- საიტის ენაა ქართული -->
+<head>
+    <meta charset="UTF-8"> <!-- საჭიროა ქართული ასოების სწორად საჩვენებლად -->
+    <!-- თუ პროფილის შექმნაა, ბრაუზერის ტაბზე დაეწერება "პროფილის შექმნა", თუ არა - "პროფილის რედაქტირება" -->
+    <title>{{ "პროფილის შექმნა" if mode == "create" else "პროფილის რედაქტირება" }} - SkillSwap</title>
+    <!-- აკავშირებს CSS დიზაინის ფაილს (static/style.css) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- ზედა ლურჯი მენიუ (Header) -->
+    <header class="site-header">
+        <a href="{{ url_for('home') }}" class="brand">SkillSwap</a> <!-- ლოგო: გადაჰყავს მთავარზე -->
+        <nav> <!-- სანავიგაციო ლინკები -->
+            <a href="{{ url_for('home') }}">მთავარი</a>
+            <a href="{{ url_for('search') }}">ძიება</a>
+            <a href="{{ url_for('my_profile') }}">ჩემი პროფილი</a>
+        </nav>
+    </header>
+
+    <main class="container"> <!-- გვერდის მთავარი ცენტრალური ნაწილი -->
+        <!-- მთავარი სათაური: იცვლება mode-ის მიხედვით (create ან edit) -->
+        <h1>{{ "შექმენით თქვენი პროფილი" if mode == "create" else "ჩემი პროფილის რედაქტირება" }}</h1>
+        <!-- ქვესათაური: ასევე იცვლება mode-ის მიხედვით -->
+        <p class="subtitle">
+            {{ "შეავსეთ პროფილი, რომ დაიწყოთ უნარების გაცვლა სხვა სტუდენტებთან."
+               if mode == "create"
+               else "ცვლილებები ავტომატურად განახლდება როგორც თქვენს პროფილში, ისე ძიების შედეგებში." }}
+        </p>
+
+        <!-- method="POST": მონაცემები იგზავნება სერვერზე (Python-ში) შესანახად -->
+        <!-- enctype="multipart/form-data": აუცილებელია ფაილის (ფოტოს) ასატვირთად -->
+        <form method="POST" enctype="multipart/form-data" class="card">
+            <!-- პროფილის ფოტოს ატვირთვა -->
+            <label for="photo">{{ "პროფილის ფოტოს ატვირთვა" if mode == "create" else "ფოტოს შეცვლა" }}</label>
+            <!-- type="file" აკეთებს ფაილის არჩევის ღილაკს; accept="image/*" უშვებს მხოლოდ სურათებს -->
+            <input id="photo" type="file" name="photo" accept="image/*">
+
+            <!-- სახელი და გვარი -->
+            <label for="name">სახელი და გვარი</label>
+            <!-- value: რედაქტირებისას წინასწარ წერს ძველ სახელს; required: სავალდებულოა შევსება -->
+            <input id="name" name="name" value="{{ profile.get('name', '') }}" placeholder="მაგ., მარიამ კირვალიძე" required>
+
+            <!-- მოკლე აღწერა (ბიო) -->
+            <label for="bio">მოკლე აღწერა ჩემს შესახებ</label>
+            <!-- textarea არის დიდი ტექსტის ველი; შიგნით წერს ძველ ბიოს, თუ რედაქტირებაა -->
+            <textarea id="bio" name="bio" rows="4" placeholder="მოუყევით სხვებს თქვენი ინტერესებისა და მიზნების შესახებ...">{{ profile.get('bio', '') }}</textarea>
+
+            <!-- სასაუბრო ენები (მრავალჯერადი არჩევა) -->
+            <div class="field-block">
+                <label>ენები, რომლებზეც ვსაუბრობ (აირჩიეთ რამდენიმე)</label>
+                <div class="checkbox-grid">
+                    <!-- ვინახავთ მომხმარებლის უკვე არჩეულ ენებს ცვლადში (თუ ახალია - ცარიელი სიაა) -->
+                    {% set selected_langs = profile.get('languages', []) %}
+                    <!-- ციკლით გამოაქვს თითოეული ენა spoken_languages სიიდან checkbox-ად -->
+                    {% for lang in spoken_languages %}
+                        <label class="checkbox-pill">
+                            <!-- name="languages" ერთნაირია ყველასთვის, რომ Python-მა getlist()-ით აიღოს ყველა მონიშნული -->
+                            <!-- თუ ენა უკვე არჩეული იყო (selected_langs-შია), ავტომატურად მონიშნავს (checked) -->
+                            <input type="checkbox" name="languages" value="{{ lang }}" {% if lang in selected_langs %}checked{% endif %}>
+                            <span>{{ lang }}</span> <!-- ენის სახელი checkbox-ის გვერდით -->
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- უნარები, რომელთა სწავლებაც შემიძლია -->
+            <div class="field-block">
+                <label>უნარები, რომელთა სწავლებაც შემიძლია</label>
+                <p class="helper-text">აირჩიეთ კატეგორია, შემდეგ კონკრეტული უნარი და მიუთითეთ თქვენი დონე.</p>
+                <!-- ცარიელი ყუთი, სადაც JavaScript ჩაამატებს რიგებს -->
+                <div id="teach-list" class="skill-rows"></div>
+                <!-- ღილაკი, რომელიც დაჭერისას იძახებს JS ფუნქციას addSkillRow('teach') -->
+                <button type="button" class="btn btn-outline" onclick="addSkillRow('teach')">+ უნარის დამატება</button>
+            </div>
+
+            <!-- უნარები, რომელთა სწავლაც მსურს -->
+            <div class="field-block">
+                <label>უნარები, რომელთა სწავლაც მსურს</label>
+                <p class="helper-text">აირჩიეთ კატეგორია, შემდეგ კონკრეტული უნარი და სასურველი დონე.</p>
+                <!-- ცარიელი ყუთი, სადაც JavaScript ჩაამატებს რიგებს -->
+                <div id="learn-list" class="skill-rows"></div>
+                <!-- ღილაკი, რომელიც დაჭერისას იძახებს JS ფუნქციას addSkillRow('learn') -->
+                <button type="button" class="btn btn-outline" onclick="addSkillRow('learn')">+ უნარის დამატება</button>
+            </div>
+
+            <!-- ფორმის ქვედა ღილაკები -->
+            <div class="actions">
+                <!-- type="submit" აგზავნის მთელ ფორმას Python-ში -->
+                <button type="submit" class="btn">
+                    {{ "პროფილის შენახვა და გაგრძელება" if mode == "create" else "ცვლილებების შენახვა" }}
+                </button>
+                <!-- „გაუქმება“ ღილაკი ჩანს მხოლოდ რედაქტირების რეჟიმში -->
+                {% if mode == "edit" %}
+                    <a href="{{ url_for('my_profile') }}" class="btn btn-secondary">გაუქმება</a>
+                {% endif %}
+            </div>
+        </form>
+    </main>
+
+    <!-- 1. ჯერ Flask/Jinja2-იდან შემოგვაქვს მონაცემები JavaScript ცვლადებში -->
+    <script>
+        const CATEGORIES = {{ categories | tojson }};
+        const LEVELS = {{ levels | tojson }};
+        const EXISTING_TEACH = {{ profile.get('teach', []) | tojson }};
+        const EXISTING_LEARN = {{ profile.get('learn', []) | tojson }};
+    </script>
+
+    <!-- 2. შემდეგ ვაერთებთ ჩვენს ცალკე JS ფაილს (static/profile_form.js) -->
+    <script src="{{ url_for('static', filename='profile_form.js') }}"></script>
+</body>
+</html>
